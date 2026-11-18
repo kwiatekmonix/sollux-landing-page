@@ -1,0 +1,450 @@
+// footer.less - section 7. Figma has only the 1920 px layout; tablet (700-1279) and mobile (< 700) are our own.
+// Mobile first: the base rules are < 700, then @bp-sm (tablet), then @bp-nav (Figma layout).
+// The hover effects live in the block marked HOVER-TRIAL at the end (Gate 1, point 6: may be dropped).
+
+.footer {
+  background: @c-white;
+  color: @c-ink;
+  font-size: @fs-13;
+  line-height: @lh-13;
+
+  // height:auto keeps the aspect ratio when max-width:100% shrinks a bitmap
+  img {
+    height: auto;
+  }
+  // [hidden] must win over any display set on a list (accordion panels)
+  [hidden] {
+    display: none;
+  }
+}
+
+.footer__top,
+.footer__mid,
+.footer__legal {
+  .container();
+}
+
+.footer__heading {
+  font-size: @fs-13;
+  line-height: @lh-13;
+  font-weight: @fw-bold;
+}
+
+// ---- Top: brand + link columns -----------------------------------------------------------
+.footer__top {
+  display: flex;
+  flex-direction: column;
+  gap: @sp-32;
+  padding-top: @sp-48;
+  padding-bottom: @sp-32;
+}
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: @sp-8;
+}
+.footer__logo {
+  display: block;
+  width: @footer-logo-w;
+  padding: 2px 0;   // 20 px logo -> 24 px target
+  margin: -2px 0;
+  color: @c-black;
+}
+.footer__social {
+  display: flex;
+  gap: 2px;   // Figma: 4 x 48 + 3 x 2 = 198 px (see .footer__brand at >= 1280)
+  width: max-content;
+}
+// Round link (social, flags): the grey disc is a ::before under the icon, shown by the HOVER-TRIAL block
+.footer__social a,
+.footer__shops a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: @touch;
+  height: @touch;
+  border-radius: @r-pill;
+  img {
+    position: relative;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: @round;
+    height: @round;
+    margin: (-@round / 2) 0 0 (-@round / 2);
+    border-radius: @r-pill;
+    background: @c-hover-disc;
+    opacity: 0;
+    .motion(opacity; @t-hover-fast);
+  }
+}
+.footer__social a::before {
+  width: @round-social;
+  height: @round-social;
+  margin: (-@round-social / 2) 0 0 (-@round-social / 2);
+}
+
+// No JS: two columns (2 x N). With JS: one column, an accordion built by footer.js
+.footer__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: @sp-24 @sp-16;
+}
+.footer__list {
+  margin-top: @sp-8;
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: @touch;
+  }
+}
+.footer__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: @touch;
+  text-align: left;
+  svg {
+    flex: none;
+    width: 8px;   // the #i-chevron symbol is 8 x 5
+    height: 5px;
+    .motion(transform);
+  }
+  &[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+}
+// The panel fades in; closing is instant (no height animation, see ux/footer.md 5)
+@keyframes footer-panel-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media (max-width: (@bp-sm - 1px)) {
+  .js .footer__nav {
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 1px solid @c-line;
+  }
+  .js .footer__col {
+    border-bottom: 1px solid @c-line;
+  }
+  .js .footer__list {
+    margin: 0 0 @sp-8;
+    &:not([hidden]) {
+      .anim(footer-panel-in; @t-hover; @ease);
+    }
+  }
+}
+
+// ---- Bottom: payments, awards, shops -----------------------------------------------------
+.footer__mid {
+  border-top: 1px solid @c-line;
+  padding-bottom: @sp-16;
+}
+.footer__cell {
+  padding: @sp-32 0;
+  & + & {
+    border-top: 1px solid @c-line;
+  }
+  .footer__heading {
+    margin-bottom: @sp-24;
+  }
+}
+.footer__pay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: @sp-8;
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: @pay-w;
+    height: @pay-h;
+    border-radius: @r-sm;
+  }
+  img {
+    width: 43px;
+    height: 24px;
+  }
+}
+.footer__awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: @award-gap;
+}
+.footer__shops {
+  display: grid;
+  grid-template-columns: repeat(4, @touch);
+}
+// With JS the last accordion row already has a bottom border: no second line. The 64 px gap (top padding + cell padding)
+// stays: at 32 px "Płatności i dostawy" read as part of the menu (Monika, 2026-11-17).
+@media (max-width: (@bp-sm - 1px)) {
+  .js .footer__mid {
+    border-top: 0;
+  }
+  // The icon (24 px) sits in a 48 px field: pull the row left so the VISIBLE icon lines up with the logo's left edge.
+  .footer__social {
+    margin-left: (-(@touch - 24px) / 2);
+  }
+}
+@media (min-width: @bp-flags) {
+  .footer__shops {
+    grid-template-columns: repeat(8, @touch);
+  }
+}
+
+// ---- Caption: VAT note, partners, company data -------------------------------------------
+.footer__legal {
+  padding-top: @sp-32;
+  padding-bottom: @sp-32;
+  font-size: @fs-12;
+  line-height: @lh-12;
+}
+.footer__legal-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: @sp-16;
+}
+// The line sits behind the LAST line of the VAT text, in the same line box. It is an inline ::after clipped by
+// the paragraph (overflow), so it needs no measuring and disappears by itself when the text leaves no room.
+// Zero outer width (width 100% + margin-right -100%) is what stops it wrapping under the text when the text fills the row;
+// the gap is a transparent border, not a margin, for the same reason.
+.footer__vat {
+  align-self: stretch;
+  overflow: hidden;
+  &::after {
+    content: '';
+    display: inline-block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 1px;
+    margin-right: -100%;
+    border-left: @footer-vat-gap solid transparent;
+    background: @c-line;
+    background-clip: padding-box;
+    vertical-align: middle;
+  }
+}
+.footer__partners {
+  display: flex;
+  gap: @sp-8;
+  flex: none;
+  li {
+    flex: none;
+  }
+}
+.footer__contact {
+  margin-top: @sp-16;
+  font-style: normal;
+  ul {
+    display: flex;
+    flex-direction: column;
+  }
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: @touch;
+  }
+}
+
+// ---- Tablet 700-1279 ---------------------------------------------------------------------
+@media (min-width: @bp-sm) {
+  .footer__top {
+    padding-top: @sp-64;
+    padding-bottom: @sp-48;
+  }
+  .footer__brand {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer__nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: @sp-32 @sp-48;
+  }
+  // The pitch of 28 px from Figma: a 24 px target + 4 px; the 5 px padding is pulled back by the margins
+  .footer__list {
+    margin: (@sp-24 - @link-pad) 0 (-@link-pad);
+    li + li {
+      margin-top: @sp-4;
+    }
+    a {
+      display: block;
+      min-height: 0;
+      padding: @link-pad 0;
+    }
+  }
+  .footer__legal-row {
+    gap: @sp-24;
+  }
+  .footer__contact {
+    ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: @sp-8 @sp-24;
+    }
+    a {
+      display: inline;
+      min-height: 0;
+      padding: @link-pad 0;   // inline: the padding widens the target without moving the line
+    }
+  }
+}
+
+// ---- Figma layout >= 1280 -----------------------------------------------------------------
+@media (min-width: @bp-nav) {
+  .footer__top {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: @sp-64;
+    padding-top: @sp-96;
+    padding-bottom: @sp-64;
+  }
+  .footer__brand {
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 198px;   // 4 x 48 + 3 x 2: the logo is centred over the social row
+    align-items: center;
+  }
+  // Figma 1:711: logo frame 44 px (graphic 20 px, 12 px above and below) + gap 8 + social row 48 = 100 px
+  .footer__logo {
+    padding: @sp-12 0;
+    margin: 0;
+  }
+  // The social hover disc is the full 48 px target here (20 px from the logo graphic); below 1280 it stays 40 px
+  .footer__social a::before {
+    width: @touch;
+    height: @touch;
+    margin: (-@touch / 2) 0 0 (-@touch / 2);
+  }
+  .footer__nav {
+    display: flex;
+    flex: 0 1 @footer-col-max;
+    justify-content: space-between;
+    gap: @sp-32;
+    min-width: 0;
+  }
+  .footer__pay {
+    display: grid;
+    grid-template-columns: repeat(5, @pay-w);
+  }
+  .footer__mid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: @sp-32;
+  }
+  .footer__cell {
+    min-height: @footer-cell-h;
+    padding: @sp-32;
+    & + & {
+      border-top: 0;
+    }
+    &:first-child {
+      padding-left: 0;
+      border-right: 1px solid @c-line;
+    }
+    &:nth-child(2) {
+      border-right: 1px solid @c-line;
+    }
+  }
+  .footer__awards {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+  }
+  .footer__shops {
+    display: flex;
+    gap: @sp-8;
+    a {
+      width: @round;
+      height: @round;
+    }
+  }
+  .footer__legal-row {
+    flex-direction: row;
+    align-items: center;
+    gap: @sp-32;
+  }
+  .footer__vat {
+    flex: 1;
+    align-self: auto;
+    min-width: 0;
+  }
+  .footer__contact {
+    margin-top: @sp-8;
+    ul {
+      gap: @sp-24;
+    }
+  }
+}
+
+// ---- < 700: bigger touch targets in the company data -------------------------------------
+@media (max-width: (@bp-sm - 1px)) {
+  // Even @footer-gap between the text blocks, measured between the glyph boxes (the 16 px box of a 12 px font
+  // overhangs its 13 px line by 1.5 px each side). The 48 px touch fields stay: the rows with a link
+  // lend their free space ((@touch - @lh-12) / 2 above and below the text) to the gap.
+  @text-box: 16px;
+  .footer__contact {
+    margin-top: (@footer-logo-nip-gap + (@text-box - @lh-12) / 2);
+    li:nth-child(2),
+    li:nth-child(4) {
+      margin-top: (@footer-gap - (@touch - @lh-12) / 2 + (@text-box - @lh-12));
+    }
+  }
+}
+
+// >>> HOVER-TRIAL (Gate 1, point 6) - delete this whole block to drop the hover effect --------
+// Text links: a 1 px underline grows from the left. Round links: a grey disc fades in.
+// The same state shows on :focus-visible (on top of the global outline).
+.footer__list a,
+.footer__contact a {
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: @link-pad - 2px;   // 2 px: the line sits just under the text's descenders, not on the box edge
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    .motion(transform);
+  }
+  &:focus-visible::after {
+    transform: scaleX(1);
+    transition-duration: @t-instant;
+  }
+}
+.footer__social a:focus-visible::before,
+.footer__shops a:focus-visible::before {
+  opacity: 1;
+  transition-duration: @t-instant;
+}
+@media (max-width: (@bp-sm - 1px)) {
+  // the link is 48 px high: put the line under the text, not at the box edge
+  .footer__list a::after,
+  .footer__contact a::after {
+    bottom: ((@touch - @lh-13) / 2 - 2px);   // same 2 px offset as the desktop underline
+  }
+}
+@media (hover: hover) {
+  .footer__list a:hover::after,
+  .footer__contact a:hover::after {
+    transform: scaleX(1);
+  }
+  .footer__social a:hover::before,
+  .footer__shops a:hover::before {
+    opacity: 1;
+  }
+}
+// <<< HOVER-TRIAL

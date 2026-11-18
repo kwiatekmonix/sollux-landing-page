@@ -1,0 +1,286 @@
+// tiles.less - section 4: four tiles. Mobile-first: one column (below @bp-sm = 700 px), 2 x 2 from @bp-sm,
+// Figma mosaic (9fr 13fr / 13fr 9fr, images absolutely positioned) from @bp-nav.
+// Text colours follow Figma (white on THORO and Konfigurator, #101011 on the other two).
+
+.tiles {
+  display: flex;
+  flex-direction: column;
+  gap: @sp-16;
+  padding-bottom: @sp-48;
+}
+
+.tiles__row {
+  .container();
+  display: grid;
+  gap: @sp-16;
+}
+
+.tile {
+  position: relative;
+  isolation: isolate;   // Safari: border-radius + overflow + transformed child
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: @r-lg;
+  color: @c-black;
+}
+
+.tile--thoro {
+  background: @c-tile-thoro;
+  color: @c-white;
+}
+.tile--config {
+  background: @c-tile-config;
+  color: @c-white;
+}
+.tile--catalog {
+  background: @c-tile-catalog;
+}
+.tile--smart {
+  background: @c-tile-smart;
+}
+
+// THORO: the dark fade from the left that Figma has in the photo (see @g-tile-thoro)
+.tile--thoro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: @g-tile-thoro;
+  pointer-events: none;
+}
+
+.tile__text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: @sp-24;
+}
+
+.tile__eyebrow {
+  font-size: @fs-16;
+  line-height: @lh-16;
+  font-weight: @fw-bold;
+}
+
+.tile__title {
+  margin: @sp-12 0 @sp-24;
+  font-size: @fs-24;
+  line-height: @lh-24;
+  font-weight: @fw-bold;
+}
+
+.tile__media {
+  margin-top: auto;   // image stuck to the bottom edge
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    .motion(transform; @t-move; @ease);
+  }
+}
+
+.br-lg {
+  display: none;
+}
+
+// Zoom on hover (mouse only) and when a button inside the tile has keyboard focus.
+// The black button turns grey with the whole tile (Figma comment, section 05): the same opacity layer
+// as the button's own hover (D4), triggered from the tile.
+.tile-zoom() {
+  .tile__media img {
+    transform: scale(@scale-tile);
+    .motion(transform; @t-move; @ease-out);
+  }
+  .btn--dark::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) {
+  .tile:hover {
+    .tile-zoom();
+  }
+}
+.tile:has(:focus-visible) {
+  .tile-zoom();
+}
+
+@media (min-width: @bp-sm) {
+  .tiles {
+    padding-bottom: @sp-section;
+  }
+  .tiles__row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tile__text {
+    padding: @sp-32;
+  }
+  .tile__eyebrow {
+    font-size: @fs-21;
+    line-height: @lh-21;
+  }
+  .tile__title {
+    font-size: @fs-32;
+    line-height: @lh-32;
+  }
+}
+
+// Below the Figma mosaic (one column / 2 x 2): shorter tiles. The text block gets a smaller bottom
+// padding and the three cut-outs are narrower and pulled right, so the picture sits close under the
+// button and the stretched grid cell does not leave an empty strip. THORO has its own rule below.
+@media (max-width: (@bp-nav - 1px)) {
+  .tile__text {
+    padding-bottom: @sp-16;
+  }
+  .tile--config .tile__media img {
+    width: 80%;
+    margin-left: auto;
+  }
+  .tile--catalog .tile__media img {
+    width: 85%;
+    margin-left: auto;
+  }
+  .tile--smart .tile__media img {
+    width: 90%;
+    margin-left: auto;
+  }
+}
+
+// THORO below the mosaic: the cut-out scales with the tile like the other pictures, stuck to the
+// bottom right. 2 x 2: 120% wide, so the empty left strip of the PNG (19%) is cropped by overflow
+// and the woman fills the tall grid cell. The negative top margin is a % of the image width, so the
+// empty top of the PNG (27% of its width) slides under the text at every size (-79%: Monika's DevTools trial). Keep `sizes` in index.html in step: 60vw - 48px (2 x 2), min(100vw - 32px, 440px) (one column).
+@media (max-width: (@bp-nav - 1px)) {
+  .tile--thoro .tile__media {
+    width: 120%;
+    margin-left: -20%;
+  }
+  .tile--thoro .tile__media img {
+    margin-top: -79%;
+  }
+}
+
+// 2 x 2 (@bp-sm to the mosaic): the three cut-outs slide up 40 px under the text block (values from
+// Monika's DevTools trial; THORO uses -79% above). One column has its own margins below.
+@media (min-width: @bp-sm) and (max-width: (@bp-nav - 1px)) {
+  .tile--config .tile__media img,
+  .tile--catalog .tile__media img,
+  .tile--smart .tile__media img {
+    margin-top: -40px;
+  }
+}
+
+// One column (below @bp-sm). THORO (mirrored, tightly cropped cut-out) and Konfigurator: the picture
+// slides up under the text block (margin-top on the media, THORO -40 px, Konfigurator -90 px).
+// Katalog and SMART: the text block jumps below the picture (flex `order`, the DOM keeps text first, so
+// the Tab order is unchanged; the button is the only focusable element) and overlaps its faded bottom. Keep `sizes` of the THORO <source> (index.html) in step.
+@media (max-width: (@bp-sm - 1px)) {
+  .tile--thoro .tile__media {
+    width: 100%;
+    max-width: 440px;
+    margin-left: auto;
+    margin-top: -40px;
+  }
+  .tile--thoro .tile__media img {
+    margin-top: 0;              // cancels the -79% of the 2 x 2 layout
+  }
+  .tile--config .tile__media {
+    margin-top: -90px;
+  }
+  .tile--catalog .tile__media,
+  .tile--smart .tile__media {
+    order: -1;                  // picture on top, text below
+  }
+  .tile--catalog .tile__media {
+    margin-top: 10px;
+  }
+  .tile--smart .tile__media {
+    margin-top: 20px;
+  }
+  // The text block slides up over the faded bottom of the picture (values from Monika's DevTools trial)
+  .tile--catalog .tile__text,
+  .tile--smart .tile__text {
+    padding-top: @sp-8;
+    padding-bottom: @sp-24;
+  }
+  .tile--catalog .tile__text {
+    margin-top: -70px;
+  }
+  .tile--smart .tile__text {
+    margin-top: -40px;
+  }
+  .tile--config .tile__media img {
+    max-width: 340px;
+  }
+  .tile--catalog .tile__media img {
+    max-width: 320px;
+  }
+  .tile--smart .tile__media img {
+    max-width: 340px;
+  }
+}
+
+// 320 px: the SMART button (250 px) must fit inside the padding, also with a classic scrollbar
+@media (max-width: (@bp-logo - 1px)) {
+  .tile__text {
+    padding-left: @sp-16;
+    padding-right: @sp-16;
+  }
+}
+
+@media (min-width: @bp-nav) {
+  .tiles__row--a {
+    grid-template-columns: 9fr 13fr;
+  }
+  .tiles__row--b {
+    grid-template-columns: 13fr 9fr;
+  }
+
+  .tile {
+    justify-content: flex-end;
+  }
+  .tile--thoro,
+  .tile--smart {
+    aspect-ratio: ~'648 / 518';
+  }
+  .tile--config,
+  .tile--catalog {
+    aspect-ratio: ~'936 / 518';
+  }
+
+  .tile__text {
+    padding: @sp-48;
+  }
+  .tile__title {
+    margin-bottom: @sp-24;
+  }
+  .br-lg {
+    display: inline;
+  }
+
+  .tile__media {
+    position: absolute;
+    z-index: 0;
+    margin: 0;
+  }
+  .tile--thoro .tile__media {
+    inset: 0;
+  }
+  .tile--config .tile__media {
+    top: 0;
+    right: 0;
+    width: 64.1%;
+  }
+  .tile--catalog .tile__media {
+    right: 2.6%;
+    bottom: 0;
+    width: 52.1%;
+  }
+  .tile--smart .tile__media {
+    right: 1.4%;
+    bottom: 0;
+    width: 86.4%;
+  }
+}

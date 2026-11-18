@@ -1,0 +1,57 @@
+// buttons.less - pill buttons shared by the hero and the tiles.
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: @button-h;
+  padding: 0 @sp-24;
+  border-radius: @r-pill;
+  font-size: @fs-16;
+  line-height: @lh-16;
+  font-weight: @fw-bold;
+  white-space: nowrap;
+}
+
+// Hero CTA: no hover state in the brief, so none is drawn.
+.btn--yellow {
+  background: @c-yellow;
+  color: @c-ink;
+}
+
+// Shader CTA: 56 px tall in the mock-up (the hero one is 51 px)
+.btn--lg {
+  height: @button-h-lg;
+  padding: 0 30px;
+}
+
+// Tile button, decision D4: the brief asks for black -> #4A4A4A on hover but allows only opacity and
+// transform to animate. The button keeps its black background; a #4A4A4A layer fades in above it
+// (below the label, hence isolation + z-index -1).
+.btn--dark {
+  position: relative;
+  isolation: isolate;
+  background: @c-black;
+  color: @c-white;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: @c-grey-hover;
+    opacity: 0;
+    .motion(opacity; @t-hover-fast);
+  }
+
+  &:focus-visible::before {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .btn--dark:hover::before {
+    opacity: 1;
+  }
+}

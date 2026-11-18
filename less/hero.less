@@ -1,0 +1,294 @@
+// hero.less - section 2: hero + lamps. Mobile-first, three layouts:
+//   < @bp-sm   column; scene wrappers are display:contents, background fills .hero, lamps sit in a
+//              square (own estimated positions)
+//   @bp-sm+    one 16:9 scene (.hero__stage, 100% wide) holding background and lamps, so both scale as
+//              one picture; it is pulled up under the text so the terracotta lamp sits @stage-gap below the CTA
+//   @bp-nav+   the Figma composition: the scene fills the 16:9 hero, text overlaps it
+// Layers inside .hero (z-index tokens in variables.less): background, lamps, text, badge. The slide
+// is deliberately not positioned (the slider will reuse it).
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: @c-black;   // fallback while the photo loads
+  color: @c-white;
+}
+
+// Slides share one grid cell (cross-fade in slider.less). The wrapper is not positioned either, so the
+// absolute children of a slide still resolve against .hero.
+.hero__slides {
+  display: grid;
+}
+
+.hero__slide {
+  grid-area: 1 / 1;
+  isolation: isolate;   // one layer per slide; no position/transform/filter (they would become the containing block)
+  display: flex;
+  flex-direction: column;
+  padding-top: (@navbar-h + @sp-48);   // the header is absolute and sits over the hero
+}
+
+.hero__scene,
+.hero__stage {
+  display: contents;
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: @z-hero-bg;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 100%;   // keeps the rock and lamps when the frame gets tall
+}
+
+// ---- Text
+.hero__content {
+  position: relative;
+  z-index: @z-hero-ui;
+  .container();
+  pointer-events: none;   // on desktop the headline overlaps a lamp; the lamp must stay clickable
+  .btn {
+    pointer-events: auto;
+  }
+}
+
+.hero__eyebrow {
+  font-size: @fs-16;
+  line-height: @lh-16;
+}
+
+.hero__title {
+  margin: @sp-16 0 @sp-24;
+  font-size: @fs-32;
+  line-height: @lh-32;
+  font-weight: @fw-bold;
+}
+
+// ---- Lamps (own interaction: a click "turns the light on"; no loop)
+.hero__lamps {
+  position: relative;
+  z-index: @z-lamps;
+  width: ~'min(560px, 100% - 2 * @{sp-16})';
+  aspect-ratio: 1;
+  margin: @sp-24 auto 0;
+  pointer-events: none;
+}
+
+.lamp {
+  --s: 1;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  aspect-ratio: var(--ratio);
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%) scale(var(--s));
+  .motion(transform; @t-move; @ease);
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// Positions are estimates measured on HERO Baner.png (centre in % of the scene, width in % of the scene).
+// Glow: --gx/--gy = lens centre in % of the lamp, --gs = glow diameter in % of the lamp width.
+.lamp--terracotta {
+  --x: 27%;  --y: 60%;  --w: 42%;  --ratio: ~'423 / 393';
+  --gx: 65%; --gy: 70%; --gs: 80%;
+}
+.lamp--cream {
+  --x: 50%;  --y: 22%;  --w: 36%;  --ratio: ~'372 / 419';
+  --gx: 60%; --gy: 68%; --gs: 90%;
+}
+.lamp--green {
+  --x: 72%;  --y: 66%;  --w: 46%;  --ratio: ~'470 / 428';
+  --gx: 18%; --gy: 79%; --gs: 50%;
+}
+
+.lamp__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.lamp__glow {
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  width: var(--gs);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: @g-lamp-glow;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  .motion(opacity; @t-fade; @ease);
+}
+
+.lamp[aria-pressed='true'] {
+  --s: @scale-lamp-on;
+  .motion(transform; @t-move; @ease-out);
+
+  .lamp__glow {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .lamp:not(:disabled):hover {
+    --s: @scale-lamp-hover;
+    .motion(transform; @t-move; @ease-out);
+  }
+  .lamp[aria-pressed='true']:not(:disabled):hover {
+    --s: @scale-lamp-both;
+  }
+}
+
+// ---- Trustmate badge (static, no link)
+.hero__badge {
+  position: relative;
+  z-index: @z-hero-ui;
+  display: flex;
+  align-items: center;
+  gap: @sp-12;
+  width: fit-content;
+  // badge raised by @badge-lift without changing the hero height: margin sum stays 40 px
+  margin: (@sp-16 - @badge-lift) auto (@sp-24 + @badge-lift);
+  padding: @sp-12 @sp-24;
+  border-radius: @r-pill;
+  background: @c-overlay-40;
+  color: @c-white;
+  font-size: @fs-13;
+  line-height: @lh-13;
+}
+
+.hero__score {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hero__rate {
+  font-size: @fs-21;
+  line-height: @lh-21;
+  font-weight: @fw-bold;
+}
+
+// Tablet: the terracotta lamp's top edge, as a share of the scene width, is  top% = @tb-top - @tb-k * max(W, @lamp-ref)
+// (centre y is a share of the 16:9 height, its half-height a share of the lamp width). Both come from the
+// same numbers as .lamp--terracotta below, so the scene margin follows when the lamp is moved.
+@tb-x-terracotta: 30%;   @tb-y-terracotta: 58%;   @tb-w-terracotta: 20.5%;
+@tb-top: (@tb-y-terracotta * 9 / 16);
+@tb-w-frac: (unit(@tb-w-terracotta) / 100);   // the same width as a plain fraction
+@tb-k:   (@tb-w-frac * 393 / 423 / 2);
+
+// ---- Tablet: bigger headline; one 16:9 scene pulled up under the text
+@media (min-width: @bp-sm) {
+  .hero__slide:not(.hero__slide--photo) {
+    background: @g-hero-sky;   // sky under the faded top edge of the photo; on the slide itself, so the slide is opaque at the top
+  }
+  .hero__title {
+    font-size: @fs-40;
+    line-height: @lh-40;
+  }
+
+  .hero__scene {
+    display: block;
+    overflow: hidden;
+    // % of margin-top resolves against the slide width = the scene width, so no JS is needed
+    margin-top: ~'calc(@{stage-gap} - @{tb-top} + @{tb-k} * max(100%, @{lamp-ref}))';
+  }
+  .hero__stage {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .hero__bg {
+    object-position: center;
+    // The photo's top edge fades into the sky gradient instead of showing a seam (static mask)
+    -webkit-mask-image: linear-gradient(to bottom, transparent, @c-black @scene-fade);
+    mask-image: linear-gradient(to bottom, transparent, @c-black @scene-fade);
+  }
+
+  .hero__lamps {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+  // Positions (estimates), in % of the scene; --w is a plain fraction of the scene width so
+  // the lamp can keep @lamp-ref as its reference when the scene is narrower. x differs from Figma on
+  // tablet (own decision: terracotta/green spread wider, cream +1.5 pp); @bp-nav+ restores the Figma x.
+  .lamp {
+    width: ~'calc(var(--w) * max(100%, @{lamp-ref}))';
+  }
+  .lamp--terracotta {
+    --x: ~'@{tb-x-terracotta}'; --y: ~'@{tb-y-terracotta}'; --w: ~'@{tb-w-frac}';   // older less 4.x prints @{...} literally without ~''
+  }
+  .lamp--cream {
+    --x: 51%;   --y: 27.5%; --w: 0.183;   // 49.5% in Figma, +1.5 pp to clear the second headline line
+  }
+  .lamp--green {
+    --x: 71%;   --y: 50.5%; --w: 0.227;
+  }
+
+  .hero__badge {
+    position: absolute;
+    right: @sp-32;
+    bottom: @sp-24 + @badge-lift;
+    margin: 0;
+  }
+}
+
+// ---- Desktop: the Figma composition
+@media (min-width: @bp-nav) {
+  .hero {
+    aspect-ratio: 16 / 9;
+  }
+  .hero__slide {
+    padding-top: 0;
+  }
+  .hero__scene {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+  // The Figma x positions; the wider spread above is tablet only
+  .lamp--terracotta { --x: 33%; }
+  .lamp--cream      { --x: 49.5%; }
+  .lamp--green      { --x: 67.8%; }
+  .hero__bg {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .hero__content {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: ~'calc((100% - min(@{container}, 100% - 2 * @{sp-32})) / 2)';
+    width: auto;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .hero__title {
+    margin-bottom: @sp-32;
+    font-size: @fs-56;
+    line-height: @lh-56;
+  }
+
+  .hero__badge {
+    right: @inset-slider;
+    bottom: @sp-32;
+  }
+}

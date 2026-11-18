@@ -1,0 +1,172 @@
+// variables.less - design tokens.
+// Source: Figma frame 1:505 "Landingp page" (1920 px), read through the figma MCP server.
+// Nobody writes a raw color, duration or cubic-bezier outside this file.
+
+// ---- Colors
+@c-white:        #ffffff;   // text on the dark hero, header background on hover
+@c-ink:          #1e1e1e;   // dark text (e.g. label on the yellow CTA)
+@c-black:        #101011;   // tile buttons, icons, footer logos, header text on hover
+@c-yellow:       #f2bf25;   // hero CTA, active slider progress line
+@c-grey-hover:   #4a4a4a;   // tile button hover - from the animation spec, not drawn in the file
+@c-line:         #e7e7e7;   // search outline, dividers
+@c-surface:      #eeeeee;   // light fills/strokes (role to confirm)
+@c-tile-catalog: #fdf8eb;   // "Katalog" tile background
+@c-tile-smart:   #e8e4df;   // "SOLLUX SMART" tile background
+@c-tile-thoro:   #d8cdc6;   // "THORO" tile background (Monika's decision; Figma has a full photo there)
+@c-tile-config:  #72a3f3;   // "Konfigurator" tile background
+@c-lamp-glow:    #ffe9b0;   // warm white of a switched-on lamp (own decision)
+@c-overlay-20:   fade(@c-black, 20%);   // round buttons over the hero
+@c-overlay-40:   fade(@c-black, 40%);   // Trustmate badge
+@c-shade-20:     fade(#000000, 20%);     // shader section: Figma fill 000000 @ 20% over the background
+// Shader palette: samples of screen-background.png (dark band, ochre, brightest gold). shader.js reads them
+// from custom properties on .shader, so the canvas and the fallback image share one source of truth.
+@c-shader-dark:   @c-black;
+@c-shader-stripe: #362f19;
+@c-shader-ochre:  #7b6420;
+@c-shader-gold:   #eab529;
+
+// ---- Gradients (own CSS; the photos carry their own baked-in gradients)
+@g-lamp-glow:  radial-gradient(closest-side, fade(@c-lamp-glow, 90%) 0%, fade(@c-lamp-glow, 35%) 45%, fade(@c-lamp-glow, 0%) 100%);
+// THORO tile: THORO.png in Figma has a dark fade from the left edge baked in (measured: ~17% black at
+// the edge, 9% at 10%, 4% at 20%, 0 from ~38% of the width). The cut-out has none, so it is redone in CSS.
+@g-tile-thoro: linear-gradient(90deg, fade(@c-black, 17%) 0%, fade(@c-black, 9%) 10%, fade(@c-black, 4%) 20%, fade(@c-black, 0%) 38%);
+
+// ---- Typography (one family; weights 500 and 700 only)
+@font-sans: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+@fw-medium: 500;
+@fw-bold:   700;
+@fs-12: 12px;  @lh-12: 13px;
+@fs-13: 13px;  @lh-13: 14px;
+@fs-14: 14px;  @lh-14: 17px;
+@fs-16: 16px;  @lh-16: 19px;
+@fs-21: 21px;  @lh-21: 23px;
+@fs-24: 24px;  @lh-24: 26px;   // tile headings on mobile (own: Figma has only 32 and 56)
+@fs-32: 32px;  @lh-32: 35px;   // tile headings
+@fs-40: 40px;  @lh-40: 40px;   // hero headline on tablet (own)
+@fs-56: 56px;  @lh-56: 56px;   // hero headline
+@lh-58: 58px;                  // shader headline (measured on screen.png)
+@lh-22: 22px;                  // shader small print
+
+// ---- Spacing scale (gaps and paddings counted in the design)
+@sp-4: 4px;   @sp-8: 8px;   @sp-10: 10px;  @sp-12: 12px;  @sp-16: 16px;
+@sp-24: 24px; @sp-32: 32px; @sp-48: 48px;  @sp-64: 64px;
+
+// ---- Radii
+@r-xs: 2px;  @r-sm: 4px;  @r-lg: 24px;  @r-pill: 100px;
+
+// ---- Layout
+@container: 1600px;   // content width inside the 1920 px frame
+@navbar-h:  84px;
+@button-h:  51px;
+@sp-benefits-sm: 78px;   // one-column benefit strip (400-699 px): vertical padding of the section
+@sp-benefit-gap: 54px;   // ... and the gap between items (Monika's DevTools trial)
+@sp-benefit-indent: 20px; // ... and the left indent of an item
+@sp-section: 86px;      // vertical padding of the benefit strip / tiles section
+@icon-32:   32px;
+@inset-slider: 72px;    // distance of the Trustmate badge and (from @bp-slider-wide) the slider arrows from the hero edge
+
+// ---- Breakpoints (own decision: the Figma file has no tablet/mobile design)
+@bp-wide: 1500px;   // full header, configurator pill with label
+@bp-nav:  1280px;   // links in the bar; below it the burger menu
+@bp-sm:   700px;    // tablet: wider gutter, two-column menu, 2 x 2 tiles
+@bp-flags: 416px;   // from here the 8 flags fit one row in the footer cell (4 x 2 below)
+@bp-logo: 400px;    // below it the logo shrinks so the bar fits at 320 px
+
+// ---- Header (section 1)
+@z-header:    100;
+@touch:       48px;    // round buttons, minimum touch target
+@search-w:    370px;
+@search-h:    52px;
+@search-min:  160px;
+@subnav-h:    96px;    // empty submenu panel
+@drawer-w:    500px;   // menu drawer width from @bp-sm up (below @bp-sm it is 100%; D16 update 2026-11-18)
+@z-overlay:   1;       // inside the .header stacking context: overlay under the drawer
+@z-drawer:    2;
+@logo-w:      150px;
+@logo-w-sm:   120px;
+@logo-ratio:  ~'150 / 22';
+@config-w:    180px;   // "Stwórz swoją lampę" pill
+@config-h:    42px;
+@chevron-box: 16px;
+@icon-20:     20px;
+@bar-w:       24px;    // burger bars
+@bar-h:       2px;
+@bar-gap:     7px;     // distance between bar centres (bar-h + 5)
+
+// ---- Hero (section 2)
+@z-hero-bg: 0;
+@z-lamps:   2;
+@z-hero-ui: 3;
+@stage-gap:  @sp-16;   // tablet: gap between the CTA and the top edge of the terracotta lamp
+@lamp-ref:   800px;    // tablet: below this scene width the lamps stop shrinking (the scene itself keeps scaling)
+@scene-fade: 18%;      // top of the photo fades into the sky gradient over this share of the scene
+@c-sky-left:  #81553d;   // top row of hero-bg-1280.webp, left edge
+@c-sky-right: #a76b47;   // top row of hero-bg-1280.webp, right edge
+@g-hero-sky: linear-gradient(90deg, @c-sky-left, @c-sky-right);
+
+// ---- Slider (section 5; Figma has only the 1920 px layout, the rest is our own)
+@bp-slider-wide:     1880px;   // below it the Figma arrow position (72 px, 50% height) collides with the headline
+@arrow-inset:        32px;     // arrows from the hero edge, 700-1879 px
+@arrow-inset-sm:     16px;     // ... and below 700 px (at 320 px 32 px would leave 24 px to the lamp)
+@arrow-y:            75%;      // arrow centre, share of the hero height, 700-1879 px (to verify, S6)
+@seg-w:              64px;     // progress bar: one segment per slide
+@seg-h:              2px;
+@seg-gap:            4px;
+@progress-w:         132px;    // 2 * @seg-w + @seg-gap
+@badge-lift:        26px;     // below 1280 px: Trustmate badge raised by this much (Monika, 2026-11-16: 8 px + 18 px)
+@progress-lift:     16px;     // below 1280 px: progress bar raised by this much
+@progress-bottom-sm: 12px + @progress-lift;   // below 1280 px: bar offset from the hero bottom
+@badge-h:            47px;     // height of the Trustmate badge (used to place the arrows below 700 px)
+@z-slide-active:     1;
+@c-track:      fade(@c-line, 50%);   // inactive progress segment
+@c-arrow-icon: @c-line;
+
+// ---- Shader (section 6; Figma has only the 1920 px layout, the rest is our own)
+@g-shader-fallback: linear-gradient(180deg, @c-shader-dark 30%, @c-shader-ochre 78%, @c-shader-gold 100%);   // under the <img>, in case the file is missing
+@shader-h-min:    520px;     // below ~1195 px the section keeps this height
+@shader-h-max:    835px;     // Figma height at 1920 px
+@shader-h-fluid:  43.49vw;   // 835 / 1920
+@button-h-lg:     56px;      // "Kup teraz" (measured on screen.png: 131 x 56)
+@shader-title-w:  800px;     // headline wraps after "na" (line 1 measures 706 px at 56 px bold)
+@shader-print-w:  240px;
+@z-shader-canvas: 1;         // inside the isolated .shader
+@z-shader-ui:     2;
+@z-shader-shade:  3;         // the 20% shade lies above the text and the button (Monika, Gate 1 point 8)
+@shader-pos-sm: 8% 100%;    // < 700 px: the whole gold wedge from its tip, no dark stripes fit (own crop, SH9, to judge at Gate 3)
+@shader-pos-md: 35% 100%;   // 700-1194 px: the wedge plus the upper part of the first dark stripe (own crop, SH9)
+@bp-shader-fit: 1195px;     // from here the section is as wide as the 1920 x 835 frame needs, so the whole frame shows
+
+// ---- Footer (section 7; Figma has only the 1920 px layout, the rest is our own)
+@sp-96:           96px;    // top padding of the link block
+@footer-logo-w:   136px;
+@footer-cell-h:   192px;   // Bottom cells (payments / awards / shops)
+@footer-col-max:  1059px;  // five link columns at 1920 px
+@pay-w:           57px;    // payment tile
+@pay-h:           36px;
+@footer-vat-gap:  @sp-32;   // VAT text end -> start of the line behind it (one place to change)
+@footer-gap:      @sp-32;   // < 700: even vertical gap between the blocks at the bottom (logos, NIP, phone, e-mail, company)
+@footer-logo-nip-gap: @sp-64;   // < 700: logos (Design&Code, IdoSell) -> NIP; the one place to change it (checks: RY_LOGO in .claude/checks/footer.js)
+@round:           32px;    // round flag link size (>= 1280) and flag hover-disc diameter
+@round-social:    40px;    // hover disc behind a social icon (the link stays @touch = 48 px)
+@c-hover-disc:    #f2f2f2; // hover disc of round footer links (social, flags); lighter than @c-line, which stays the divider colour
+@award-gap:       3px;
+@link-pad:        5px;     // 14 px line + 2 x 5 = 24 px target (WCAG 2.5.8); the list margins give the Figma pitch of 28 px back
+
+// ---- Motion (the brief: only transform + opacity)
+@t-hover:      250ms;   // menu hover
+@t-hover-fast: 200ms;   // tile button
+@t-instant:    0s;      // keyboard focus feedback: the state shows at once (footer)
+@t-move:       500ms;   // tile image zoom
+@t-fade:       600ms;   // slider cross-fade
+@t-scale:      800ms;   // slider image scale
+@t-autoplay:   3s;      // slider delay and progress bar
+@t-shader-loop: 24s;    // one loop of the shader (brief: 20-30 s); read by shader.js
+@scale-lamp-hover: 1.03;   // lamp under the mouse
+@scale-lamp-on:    1.06;   // lamp switched on
+@scale-lamp-both:  1.08;   // switched on and under the mouse
+@scale-tile:       1.1;    // tile image on hover
+@scale-slide-in:   1.05;   // slide image on entering (slider)
+@scale-arrow-hover: 1.1;   // slider arrow under the mouse (own, not in Figma)
+@ease:     cubic-bezier(0.4, 0, 0.2, 1);   // ease-in-out
+@ease-out: cubic-bezier(0, 0, 0.2, 1);     // for enlargements (standard deceleration, to tune later)
+@ease-linear: linear;   // not a third transition curve: only for the slider progress bar (S7: it must run at constant speed)

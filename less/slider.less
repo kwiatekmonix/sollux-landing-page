@@ -1,0 +1,197 @@
+// slider.less - section 5: slider (slide 1 = the hero, slide 2 = a bare photo). Design: .claude/docs/ux/slider.md
+// Mobile-first like hero.less: base = below @bp-sm; @bp-sm, @bp-nav and @bp-slider-wide add rules.
+// Everything here is absolutely positioned inside .hero, so nothing changes the hero height.
+
+@arrow-r: (@touch / 2);
+
+// ---- Slides: cross-fade (opacity only). The outgoing slide stays opaque @t-fade longer (transition-delay), so
+// the background never shows through the middle of the fade; the incoming one is above it (z-index).
+.hero__slide {
+  opacity: 0;
+  .motion(opacity; @t-fade; @ease);
+  transition-delay: @t-fade;
+}
+.hero__slide.is-active {
+  z-index: @z-slide-active;
+  opacity: 1;
+  transition-delay: initial;
+}
+
+// Slide 2: the photo fills the hero (cover). It inherits .hero__bg; the top-fade mask of the tablet layout is not wanted here.
+.hero__slide--photo .hero__bg--photo {
+  object-position: 62% 50%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+// ---- Zoom 1.05 -> 1 of the entering slide (class set by slider.js, never on first load)
+@keyframes slider-zoom {
+  from { transform: scale(@scale-slide-in); }
+  to   { transform: scale(1); }
+}
+// Below @bp-sm .hero__scene is display:contents (no box), so the background and the lamps are scaled one by one
+.hero__slide.is-entering .hero__bg,
+.hero__slide.is-entering .hero__lamps {
+  .anim(slider-zoom; @t-scale; @ease-out);
+}
+
+// ---- Controls
+.slider__controls {
+  display: contents;
+}
+// display:contents beats the UA rule for [hidden]; without JS the controls must stay hidden
+.slider__controls[hidden] {
+  display: none;
+}
+
+.slider__btn {
+  position: absolute;
+  z-index: @z-hero-ui;
+  display: grid;
+  place-items: center;
+  width: @touch;
+  height: @touch;
+  border-radius: @r-pill;
+  background: @c-overlay-20;
+  color: @c-arrow-icon;
+  .motion(transform; @t-hover-fast; @ease-out);
+}
+@media (hover: hover) {
+  .slider__btn:hover {
+    transform: scale(@scale-arrow-hover);
+  }
+}
+
+// Below @bp-sm: top corners of the lamp square, beside the cream lamp. Measured from the hero bottom:
+// badge margins (their sum is unchanged by @badge-lift) + badge + the square from its bottom to 20% of its height (square = min(560, width - 2 * gutter)).
+.slider__btn--prev,
+.slider__btn--next {
+  bottom: ~'calc(@{sp-16} + @{badge-h} + @{sp-24} + 0.8 * min(560px, 100vw - 2 * @{sp-16}) - @{arrow-r})';
+}
+.slider__btn--prev {
+  left: @arrow-inset-sm;
+}
+.slider__btn--next {
+  right: @arrow-inset-sm;
+}
+
+.slider__progress {
+  position: absolute;
+  z-index: @z-hero-ui;
+  right: 0;
+  bottom: @progress-bottom-sm;
+  left: 0;
+  display: flex;
+  gap: @seg-gap;
+  width: @progress-w;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.slider__seg {
+  display: block;
+  width: @seg-w;
+  height: @seg-h;
+  background: @c-track;
+  overflow: hidden;
+}
+.slider__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: @c-yellow;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@keyframes slider-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.slider__seg.is-active .slider__fill {
+  .anim(slider-progress; @t-autoplay; @ease-linear);
+}
+// Temporary pauses (hover, focus, off-screen, hidden tab) freeze the bar where it is
+.hero.is-paused .slider__fill {
+  animation-play-state: paused;
+}
+// Stopped for good (S4) or reduced motion (S5): no bar at all, hidden at once (no transition)
+.hero.is-stopped .slider__progress {
+  opacity: 0;
+}
+.hero.is-stopped .slider__fill {
+  animation: none;
+}
+.reduced-motion({
+  .slider__progress {
+    opacity: 0;
+  }
+});
+
+// ---- "Stop" button: not visible until focused, like the skip link (a keyboard / screen reader way to stop the autoplay)
+.slider__stop {
+  .sr-only();
+}
+.slider__stop:focus {
+  top: (@navbar-h + @sp-8);
+  left: @sp-16;
+  z-index: @z-hero-ui;
+  width: auto;
+  height: auto;
+  max-width: ~'calc(100% - 2 * @{sp-16})';
+  margin: 0;
+  padding: @sp-8 @sp-16;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  border-radius: @r-sm;
+  background: @c-white;
+  color: @c-black;
+  font-weight: @fw-bold;
+}
+
+// ---- Tablet and up
+@media (min-width: @bp-sm) {
+  // The scene (background + lamps) scales as one picture
+  .hero__slide.is-entering .hero__bg:not(.hero__bg--photo),
+  .hero__slide.is-entering .hero__lamps {
+    animation: none;
+  }
+  .hero__slide.is-entering .hero__scene {
+    .anim(slider-zoom; @t-scale; @ease-out);
+  }
+
+  .slider__btn--prev,
+  .slider__btn--next {
+    top: @arrow-y;
+    bottom: auto;
+    margin-top: -@arrow-r;   // not translateY: the hover scale owns transform
+  }
+  .slider__btn--prev {
+    left: @arrow-inset;
+  }
+  .slider__btn--next {
+    right: @arrow-inset;
+  }
+  .slider__stop:focus {
+    left: @sp-32;
+  }
+}
+
+@media (min-width: @bp-nav) {
+  .slider__progress {
+    bottom: @sp-32;
+  }
+}
+
+// Figma position: only where the arrows no longer meet the headline
+@media (min-width: @bp-slider-wide) {
+  .slider__btn--prev,
+  .slider__btn--next {
+    top: 50%;
+  }
+  .slider__btn--prev {
+    left: @inset-slider;
+  }
+  .slider__btn--next {
+    right: @inset-slider;
+  }
+}

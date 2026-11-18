@@ -1,0 +1,562 @@
+// header.less - section 1: header / menu. Design: .claude/docs/ux/header-menu.md
+// Mobile-first: base rules = below @bp-nav (burger + drawer); min-width blocks build the desktop bar.
+//
+// Colour change on hover/focus (decision D4): the header itself never changes colour. A white layer
+// (.header__bg) and two "faces" of every element (.face--light white, .face--dark black) are
+// cross-faded with opacity only.
+
+@row-h: (@navbar-h - 2 * @sp-16);   // 52: the row inside the 84 px bar
+
+// Content width = min(1600, viewport - 2 * gutter). In ~"" so LESS does not evaluate `100% - ...`.
+.header-gutter(@g) {
+  .header__inner {
+    width: ~'min(@{container}, 100% - 2 * @{g})';
+  }
+}
+
+// Visually hidden but still read out (same as .visually-hidden; a mixin works inside @media).
+.sr-only() {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// The "active" (white) state. One rule set per activating selector - a selector list with :has()
+// would be dropped whole by a browser that does not know it.
+.header-active(@root) {
+  @{root} .header__bg {
+    opacity: 1;
+  }
+  @{root} .face--light {
+    opacity: 0;
+  }
+  @{root} .face--dark {
+    opacity: 1;
+  }
+}
+
+// ---- Skip link (not in Figma; visible only on focus)
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: @sp-16;
+  z-index: (@z-header + 1);
+  padding: @sp-8 @sp-16;
+  border-radius: @r-sm;
+  background: @c-white;
+  color: @c-black;
+  font-weight: @fw-bold;
+  transform: translateY(-200%);
+  &:focus {
+    transform: none;
+  }
+}
+
+// ---- Bar
+.header {
+  position: absolute; // D7: scrolls away with the page; the hero starts at y=0 under it
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: @z-header; // also makes the stacking context for .header__bg (z-index -1)
+  padding: @sp-16 0;
+  color: @c-white;
+  font-size: @fs-14;
+  line-height: @lh-14;
+  font-weight: @fw-bold;
+}
+
+.header__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: @c-white;
+  opacity: 0;
+  .motion(opacity);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  height: @row-h;
+  margin-inline: auto;
+}
+.header-gutter(@sp-16);
+
+// ---- Faces
+.dual {
+  display: grid;
+  > .face {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+.face--light {
+  color: @c-white;
+  opacity: 1;
+  .motion(opacity);
+}
+.face--dark {
+  color: @c-black;
+  opacity: 0;
+  user-select: none;
+  .motion(opacity);
+}
+
+.header-active(~'.header.is-open');
+.header-active(~'.header.has-sub-open');
+.header-active(~'.header:has(:focus-visible)');
+@media (hover: hover) {
+  .header-active(~'.header:hover');
+}
+@supports not selector(:has(*)) {
+  .header-active(~'.header:focus-within');
+}
+
+// ---- Logo
+.logo {
+  flex: none;
+  width: @logo-w-sm;
+  height: @touch;
+  > .face {
+    justify-content: flex-start;
+  }
+  svg {
+    width: @logo-w-sm;
+    height: auto;
+    aspect-ratio: @logo-ratio;
+  }
+}
+
+// ---- Right-hand buttons
+.header__actions {
+  display: flex;
+  gap: @sp-8;
+  margin-left: auto;
+}
+
+.icon-btn,
+.nav-toggle {
+  flex: none;
+  width: @touch;
+  height: @touch;
+  border-radius: @r-pill;
+}
+
+// Burger -> X: transform and opacity only
+.bars {
+  position: relative;
+  display: block;
+  width: @bar-w;
+  height: (2 * @bar-gap + @bar-h);
+}
+.bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: @bar-h;
+  background: currentColor;
+  .motion(transform);
+  .motion(opacity);
+  &:nth-child(1) {
+    top: 0;
+  }
+  &:nth-child(2) {
+    top: @bar-gap;
+  }
+  &:nth-child(3) {
+    top: (2 * @bar-gap);
+  }
+}
+.nav-toggle[aria-expanded='true'] {
+  .bar:nth-child(1) {
+    transform: translateY(@bar-gap) rotate(45deg);
+  }
+  .bar:nth-child(2) {
+    opacity: 0;
+  }
+  .bar:nth-child(3) {
+    transform: translateY(-@bar-gap) rotate(-45deg);
+  }
+}
+
+// ---- Drawer (below @bp-nav, D16-D20): links, search and configurator in a bar on the right.
+// Closed = off-screen to the right, kept out of the Tab order by `inert` (menu.js), not by visibility.
+.header__panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: @z-drawer;
+  display: flex;
+  flex-direction: column;
+  gap: @sp-16;
+  width: 100%;
+  height: ~'calc(100vh - @{navbar-h})';
+  height: ~'calc(100dvh - @{navbar-h})';
+  padding: @sp-16 @sp-24;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: @c-white;
+  transform: translateX(100%);
+  .motion(transform; @t-move);
+  > * {
+    flex-shrink: 0; // a long list scrolls inside the drawer instead of squashing the search field
+  }
+}
+.header.is-open .header__panel {
+  transform: none;
+}
+
+// Dims the page under the bar only, so the bar stays white and the burger/X stays clickable.
+.header__overlay {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: @z-overlay;
+  background: @c-overlay-40;
+  opacity: 0;
+  pointer-events: none;
+  .motion(opacity; @t-move);
+}
+.header.is-open .header__overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// Set by menu.js for one synchronous style flush, so a breakpoint change never animates the drawer.
+.header.is-instant {
+  .header__panel,
+  .header__overlay {
+    transition: none;
+  }
+}
+
+// ---- Links
+.nav__list {
+  display: flex;
+  flex-direction: column;
+}
+.nav__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: @sp-4;
+  min-height: @touch;
+}
+.nav__link {
+  flex: 1 1 auto;
+  min-height: @touch;
+  align-content: center;
+}
+
+// Chevron = separate button next to the link (a button inside <a> is invalid). The box is 16 x 16;
+// ::before enlarges the touch area to 48 x 48.
+.nav__sub-toggle {
+  position: relative;
+  flex: none;
+  width: @chevron-box;
+  height: @chevron-box;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -@sp-16;
+  }
+  svg {
+    .motion(transform);
+  }
+  &[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+}
+
+// ---- Submenus: empty placeholder panels (own decision, no mock-up)
+.subnav {
+  flex: 0 0 100%;
+  background: @c-white;
+  opacity: 0;
+  visibility: hidden;
+  .motion(opacity);
+  .motion(transform);
+}
+
+// ---- Search
+.search {
+  position: relative;
+  height: @search-h;
+  border: 1px solid @c-line;
+  border-radius: @r-pill;
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0 (2 * @sp-24 + @icon-20) 0 @sp-24;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: @c-black; // typing is only possible while the header is white
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    &::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+    }
+    &:focus-visible {
+      box-shadow: none;
+    }
+  }
+  &:has(input:focus-visible) {
+    outline: 2px solid @c-black;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px @c-white;
+  }
+  input:not(:placeholder-shown) ~ .search__hint {
+    opacity: 0; // no transition on purpose
+  }
+}
+.search__hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
+  > .face {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    padding: 0 @sp-24;
+  }
+}
+// The magnifier is a real submit button (D12) and stays visible while typing.
+.search__submit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: (2 * @sp-24 + @icon-20);
+  border-radius: @r-pill;
+}
+
+// ---- Configurator: black pill in the panel (D9)
+.config {
+  height: @touch;
+  border-radius: @r-pill;
+  background: @c-black;
+  font-size: @fs-13;
+  line-height: @lh-13;
+  > .face {
+    gap: @sp-8;
+    padding: 0 @sp-24;
+  }
+  // The black pill needs white text in the white state too; .face--dark itself stays black.
+  .face--dark .config__label,
+  .face--dark svg {
+    color: @c-white;
+  }
+}
+
+@media (min-width: @bp-sm) {
+  .header-gutter(@sp-32);
+  .header__panel {
+    width: ~'min(@{drawer-w}, 100%)';
+  }
+}
+
+@media (min-width: @bp-logo) {
+  .logo {
+    width: @logo-w;
+    svg {
+      width: @logo-w;
+    }
+  }
+}
+
+// ---- Below @bp-nav only: accordion submenus, scroll lock and the no-JS fallback
+@media (max-width: (@bp-nav - 1px)) {
+  // The closed drawer sits 100% to the right; clip (not hidden) keeps the Y axis and focus rings intact.
+  .header {
+    overflow-x: clip;
+  }
+  html.menu-open {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  // D14 (2026-11-18): the configurator button stretches to the drawer's full width; with the panel gap that is 32 px below the search
+  .config {
+    margin-top: @sp-16;
+  }
+
+  .subnav {
+    height: 0;
+    overflow: hidden;
+  }
+  .nav__item.is-sub-open > .subnav {
+    height: auto;
+    min-height: @touch;
+    opacity: 1;
+    visibility: inherit;
+  }
+
+  // D14: links left-aligned in the drawer; chevron stays at the row's right edge
+  .nav__link > .face {
+    justify-content: flex-start;
+  }
+
+  // No JS: the drawer stays static under the bar, white, and there are no buttons to operate.
+  html:not(.js) .header__inner {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  html:not(.js) .header__panel {
+    position: static;
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto;
+    padding-inline: 0;
+    transform: none;
+  }
+  html:not(.js) .header__overlay {
+    display: none;
+  }
+  .header-active(~'html:not(.js) .header');
+}
+
+// ---- Desktop bar
+@media (min-width: @bp-nav) {
+  .nav-toggle {
+    display: none;
+  }
+  .header__actions {
+    margin-left: @sp-8;
+  }
+
+  // The panel dissolves: nav, search and configurator become children of the bar. Its transform is left
+  // alone on purpose: changing it here would start a drawer transition when the viewport crosses 1280.
+  .header__panel {
+    display: contents;
+  }
+  .header__overlay {
+    display: none;
+  }
+
+  .nav {
+    display: flex;
+    flex: none;
+    align-self: stretch;
+    margin-left: @sp-64;
+  }
+  .nav__list {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: @sp-32;
+  }
+  .nav__item {
+    flex-wrap: nowrap;
+    min-height: 0;
+  }
+  .nav__link {
+    flex: none;
+    min-height: 0;
+  }
+  // Stretched to the bar edge so the pointer can travel from the link to the panel under it
+  // without leaving the item (no hover gap).
+  .nav__item--has-sub {
+    align-self: stretch;
+    padding-bottom: @sp-16;
+    margin-bottom: -@sp-16;
+  }
+  .nav__sub-toggle::before {
+    inset: -@sp-16 (-@sp-4 / 2);
+  }
+
+  .subnav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    min-height: @subnav-h;
+    border-bottom: 1px solid @c-line;
+    transform: translateY(-@sp-8);
+  }
+  .nav__item.is-sub-open > .subnav {
+    opacity: 1;
+    visibility: inherit;
+    transform: none;
+  }
+
+  .search {
+    flex: 1 1 @search-w;
+    min-width: @search-min;
+    max-width: @search-w;
+    margin-inline: @sp-32;
+  }
+
+  .config {
+    flex: none;
+    align-self: auto;
+    width: @config-w;
+    height: @config-h;
+    margin-left: auto;
+    background: none;
+    > .face {
+      padding: 0 @sp-16;
+    }
+    .face--dark .config__label,
+    .face--dark svg {
+      color: inherit;
+    }
+  }
+}
+
+// Hover opens the submenu without touching aria-expanded, so the chevron follows :hover too.
+@media (hover: hover) and (min-width: @bp-nav) {
+  .nav__item--has-sub:hover {
+    > .subnav {
+      opacity: 1;
+      visibility: inherit;
+      transform: none;
+    }
+    .nav__sub-toggle svg {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+// Full width: groups 64 apart
+@media (min-width: @bp-wide) {
+  .search {
+    margin-inline: @sp-64;
+  }
+}
+
+// Compact (1280-1499): configurator shrinks to a circle with the cube, the label stays for screen readers
+@media (min-width: @bp-nav) and (max-width: (@bp-wide - 1px)) {
+  .config {
+    width: @touch;
+    height: @touch;
+    > .face {
+      padding: 0;
+    }
+    .config__label {
+      .sr-only();
+    }
+  }
+}
+
+// No JS: nothing to open, so no buttons (also at desktop; hover still opens the submenus there)
+html:not(.js) .nav-toggle,
+html:not(.js) .nav__sub-toggle {
+  display: none;
+}

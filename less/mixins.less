@@ -1,0 +1,48 @@
+// mixins.less - the only way to declare a transition in this project.
+// The brief: animate only `transform` and `opacity`, with the timing/easing tokens from variables.less.
+
+// One animated property per call. Two properties = two calls; `transition+:` merges them into a
+// comma-separated list instead of the second call overwriting the first.
+//   .motion(transform);                      // @t-hover, @ease
+//   .motion(transform; @t-move; @ease-out);  // tile image zoom
+//   .motion(opacity; @t-hover);
+// Any other property (color, background-color, width...) falls through to the second definition,
+// which calls a mixin that does not exist on purpose: the build stops with
+// ".motion-allows-only-transform-and-opacity is undefined" instead of silently dropping the
+// transition (a guard that does not match produces no output and no error).
+.motion(@prop; @duration: @t-hover; @easing: @ease) when (@prop = transform) or (@prop = opacity) {
+  transition+: @prop @duration @easing;
+}
+.motion(@prop; @duration: @t-hover; @easing: @ease) when (default()) {
+  .motion-allows-only-transform-and-opacity(@prop);
+}
+
+// A CSS animation. Unlike .motion it cannot check the properties: the @keyframes it names must
+// animate only transform and opacity (the slider checks enforce it).
+//   .anim(slider-zoom; @t-scale; @ease-out);
+.anim(@name; @duration; @easing) {
+  animation: @name @duration @easing;
+}
+
+// Rules that apply only when the visitor asks for less motion.
+//   .reduced-motion({ transition: none; });
+.reduced-motion(@rules) {
+  @media (prefers-reduced-motion: reduce) {
+    @rules();
+  }
+}
+
+// Content width = min(1600, viewport - 2 * gutter), centred. In ~"" so LESS does not evaluate `100% - ...`.
+//   .container(@sp-16);   // fixed gutter
+//   .container();         // 16 px, 32 px from @bp-sm (as in the header)
+.container(@g) {
+  width: ~'min(@{container}, 100% - 2 * @{g})';
+  margin-right: auto;
+  margin-left: auto;
+}
+.container() {
+  .container(@sp-16);
+  @media (min-width: @bp-sm) {
+    .container(@sp-32);
+  }
+}

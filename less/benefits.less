@@ -1,0 +1,88 @@
+// benefits.less - section 3: strip of five benefits. Mobile-first.
+
+.benefits {
+  padding: @sp-48 0;
+}
+
+.benefits__list {
+  .container();
+  display: grid;
+  gap: @sp-24;
+}
+
+.benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: @sp-16;
+}
+
+.benefit__icon {
+  flex: none;
+  width: @icon-32;
+  height: @icon-32;
+  color: @c-black;
+}
+
+.benefit__copy {
+  display: flex;
+  flex-direction: column;
+  gap: @sp-8;
+}
+
+.benefit__title {
+  font-size: @fs-21;
+  line-height: @lh-21;
+  font-weight: @fw-bold;
+  color: @c-black;
+}
+
+.benefit__text {
+  font-size: @fs-14;
+  line-height: @lh-14;
+  color: @c-ink;
+}
+
+// One column, 400-699 px: more air above, between and below the items, items indented
+// (values from Monika's DevTools trial; below 400 px the compact spacing above stays)
+@media (min-width: @bp-logo) and (max-width: (@bp-sm - 1px)) {
+  .benefits {
+    padding: @sp-benefits-sm 0;
+  }
+  .benefits__list {
+    gap: @sp-benefit-gap;
+  }
+  .benefit {
+    padding-left: @sp-benefit-indent;
+  }
+}
+
+// Tablet: six-column grid, three items on the first row, two centred on the second
+@media (min-width: @bp-sm) {
+  .benefits {
+    padding: @sp-section 0 @sp-64;
+  }
+  .benefits__list {
+    grid-template-columns: repeat(6, 1fr);
+    gap: @sp-32;
+  }
+  .benefit {
+    grid-column: span 2;
+    flex-direction: column;
+    gap: @sp-24;
+    padding: @sp-16;
+  }
+  .benefit:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+}
+
+// Desktop: one row of five equal columns (Figma: 294.4 px each at 1920)
+@media (min-width: @bp-nav) {
+  .benefits__list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .benefit,
+  .benefit:nth-child(4) {
+    grid-column: auto;
+  }
+}

@@ -35,14 +35,10 @@ DO WGLĄDU
 tools/            konwersja obrazów, własny serwer MCP do czytania Figmy
 ```
 
-Dokumentacja robocza jest po polsku, część plików i komentarzy w kodzie po angielsku.
-Szczegóły projektowe i rejestr decyzji: `.claude/docs/ux/00-przeglad.md`.
-
 ## Zakres
 
-Zrobione są wszystkie sekcje projektu: header z menu, hero z lampami, pasek korzyści, cztery kafelki, slider,
-sekcja z shaderem i stopka. Każda została zamknięta po mojej ocenie wizualnej względem Figmy.
-
+Wszystkie sekcje projektu: header z menu, hero z lampami, pasek korzyści, cztery kafelki, slider,
+sekcja z shaderem i stopka.
 ## Najważniejsze decyzje
 
 - **Ruch.** Animowane są tylko `transform` i `opacity`. Czasy i krzywe to tokeny w `less/variables.less`
@@ -59,9 +55,7 @@ sekcja z shaderem i stopka. Każda została zamknięta po mojej ocenie wizualnej
 - **Dostępność.** Zadbano o landmarki, teksty alternatywne, widoczny fokus, cele dotyku ≥ 48 px oraz obsługę klawiatury
   w menu. Nie sprawdzano czytnikiem ekranu.
 
-Pełny rejestr decyzji (D, S, SH, F): `.claude/docs/ux/00-przeglad.md` §b.
-
-## Czego nie było w Figmie (moje decyzje)
+## Czego nie było w Figmie
 
 Figma zawiera tylko układ desktopowy 1920 px — **nie ma projektu tabletu ani telefonu**. Poniższe to moje
 decyzje, nie odwzorowanie makiety:
@@ -73,5 +67,3 @@ decyzje, nie odwzorowanie makiety:
 - hero, pasek korzyści, kafelki, slider i shader na tablecie i telefonie;
 - stopka na tablecie i telefonie (akordeon kolumn) oraz hover linków i ikon w stopce;
 - teksty `alt` i `aria-label`, ukryte nagłówki.
-
-Szczegóły: `.claude/docs/ux/00-przeglad.md` §h i pliki sekcyjne `.claude/docs/ux/*.md`.

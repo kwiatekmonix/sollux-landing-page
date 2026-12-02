@@ -37,7 +37,7 @@ sekcja z shaderem i stopka.
 ## Najważniejsze decyzje
 
 - **Ruch.** Animowane są tylko `transform` i `opacity`. Czasy i krzywe to tokeny w `less/variables.less`
-  (wartości z briefu: hover 200–250 ms, większe ruchy 500–800 ms), a mixin `.motion()` przerywa kompilację, gdy ktoś
+  (wartości z briefu: hover 200–250 ms, większe ruchy 500–800 ms), a mixin `.motion()` przerywa kompilację, gdy
   animuje coś innego. Easingi są **dwa**, jak w briefie: `ease-in-out` wszędzie i `ease-out` przy powiększeniach.
   Dodatkowo `linear` wyłącznie dla paska postępu slidera, który musi wypełniać się ze stałą prędkością (to nie jest
   trzecia krzywa przejścia).

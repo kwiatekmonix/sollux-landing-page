@@ -1,8 +1,3 @@
-# SOLLUX — landing page
-
-Zadanie rekrutacyjne (frontend + AI): landing page sklepu z lampami wg projektu w Figmie.
-HTML + LESS + czysty JavaScript (jedno małe płótno WebGL dla sekcji z shaderem). Bez frameworka, bundlera i `npm install`.
-
 ## Jak uruchomić
 
 Dwuklik na **`index.html`** — strona otwiera się z `file://`, bez serwera. Skompilowany CSS (`css/style.css`),

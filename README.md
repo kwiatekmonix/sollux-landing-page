@@ -43,7 +43,7 @@ sekcja z shaderem i stopka.
   trzecia krzywa przejścia).
 - **Kolor bez animowania koloru.** Brief każe animować tylko `transform`/`opacity`, a jednocześnie opisuje zmianę koloru
   (menu: przezroczyste → białe, przycisk kafelka: czarny → `#4A4A4A`). Kolor więc się nie zmienia, zmienia się `opacity`
-  nałożonych warstw (biała warstwa tła; jasna i ciemna „twarz” logo, tekstu i ikon). Koszt: zduplikowany tekst w DOM.
+  nałożonych warstw (biała warstwa tła; jasna i ciemna „twarz” logo, tekstu i ikon).
 - **Shader.** Tło sekcji to płótno WebGL: wzór proceduralny, pętla 24 s bez szwu (brief: 20–30 s). Gdy WebGL nie działa,
   jest zbyt wolny albo włączone jest `prefers-reduced-motion`, widać statyczny obraz.
 - **Slider.** Autoplay 3 s, cross-fade i skala wg briefu; przy `prefers-reduced-motion` autoplay się nie włącza.

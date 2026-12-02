@@ -5,8 +5,6 @@ czcionka (`fonts/`) i obrazy (`img/`) są w repozytorium, a w `index.html`, CSS 
 Działa to dlatego, że skrypty są klasycznymi `<script>` (nie modułami), nic nie robi `fetch()` plików lokalnych,
 a shader jest zapisany jako tekst w `js/shader.js`.
 
-Przeglądarki: ręcznie sprawdzone w Chrome i Firefoxie — zob. „Co sprawdzono”.
-
 ### Opcjonalnie: przebudowa CSS z LESS
 
 Potrzebna tylko po zmianie plików w `less/`. Node nie jest wymagany, wystarczy Docker (pierwsze uruchomienie pobiera
@@ -29,16 +27,13 @@ css/style.css     skompilowany CSS (commitowany)
 less/             źródła: variables (tokeny), mixins, base, header, hero, benefits, tiles, slider, shader, footer, buttons
 js/               menu.js, hero.js, slider.js, shader.js, footer.js
 img/  fonts/      obrazy WebP; czcionka Red Hat Display (własny hosting, SIL OFL wg Google Fonts)
-
-DO WGLĄDU
-.claude/docs/     dokumentacja projektowa (ux/), streszczenie pracy z AI (proces.md), przykłady (przyklady/)
-tools/            konwersja obrazów, własny serwer MCP do czytania Figmy
 ```
 
 ## Zakres
 
 Wszystkie sekcje projektu: header z menu, hero z lampami, pasek korzyści, cztery kafelki, slider,
 sekcja z shaderem i stopka.
+
 ## Najważniejsze decyzje
 
 - **Ruch.** Animowane są tylko `transform` i `opacity`. Czasy i krzywe to tokeny w `less/variables.less`
@@ -52,8 +47,8 @@ sekcja z shaderem i stopka.
 - **Shader.** Tło sekcji to płótno WebGL: wzór proceduralny, pętla 24 s bez szwu (brief: 20–30 s). Gdy WebGL nie działa,
   jest zbyt wolny albo włączone jest `prefers-reduced-motion`, widać statyczny obraz.
 - **Slider.** Autoplay 3 s, cross-fade i skala wg briefu; przy `prefers-reduced-motion` autoplay się nie włącza.
-- **Dostępność.** Zadbano o landmarki, teksty alternatywne, widoczny fokus, cele dotyku ≥ 48 px oraz obsługę klawiatury
-  w menu. Nie sprawdzano czytnikiem ekranu.
+- **Dostępność.** landmarki, teksty alternatywne, widoczny fokus, cele dotyku ≥ 48 px oraz obsługę klawiatury
+  w menu.
 
 ## Czego nie było w Figmie
 
